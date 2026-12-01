@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
+sed -i '1i\
+src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' feeds.conf.default
+
 #安装和更新软件包
 UPDATE_PACKAGE() {
 	local PKG_NAME=$1
@@ -123,7 +126,7 @@ UPDATE_PACKAGE "OpenAppFilter" "destan19/OpenAppFilter" "v7.0.1"
 # NFT版上网时间控制插件
 UPDATE_PACKAGE "luci-app-timecontrol" "sirpdboy/luci-app-timecontrol" "main"
 
-UPDATE_PACKAGE "amneziawg-openwrt" "this-username-has-been-taken/amneziawg-openwrt" "master"  "pkg"
+
 
 #更新软件包版本
 UPDATE_VERSION() {
