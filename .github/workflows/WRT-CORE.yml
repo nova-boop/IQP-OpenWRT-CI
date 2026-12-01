@@ -168,7 +168,12 @@ jobs:
       - name: Update Feeds
         run: |
           cd ./wrt/
-
+          cat feeds.conf.default
+          
+          sed -i '1i\
+            src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' feeds.conf.default
+          cat feeds.conf.default
+          
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
