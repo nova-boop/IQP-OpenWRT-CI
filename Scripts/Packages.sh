@@ -2,9 +2,6 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 VIKINGYFY
 
-sed -i '1i\
-src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' feeds.conf.default
-
 #安装和更新软件包
 UPDATE_PACKAGE() {
 	local PKG_NAME=$1
