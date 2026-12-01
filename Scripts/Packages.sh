@@ -123,6 +123,7 @@ UPDATE_PACKAGE "OpenAppFilter" "destan19/OpenAppFilter" "v7.0.1"
 # NFT版上网时间控制插件
 UPDATE_PACKAGE "luci-app-timecontrol" "sirpdboy/luci-app-timecontrol" "main"
 
+UPDATE_PACKAGE "amneziawg-openwrt" "this-username-has-been-taken/amneziawg-openwrt" "master"  "pkg"
 
 #更新软件包版本
 UPDATE_VERSION() {
