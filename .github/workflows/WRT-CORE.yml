@@ -168,10 +168,14 @@ jobs:
       - name: Update Feeds
         run: |
           cd ./wrt/
-          cat feeds.conf.default
           
-          sed -i '1i\
-            src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' feeds.conf.default
+          if [ -f feeds.conf.default ]; then
+            cat feeds.conf.default
+            sed -i '1i src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' feeds.conf.default
+          else
+            echo "src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master" > feeds.conf.default
+          fi
+          
           cat feeds.conf.default
           
           ./scripts/feeds update -a
