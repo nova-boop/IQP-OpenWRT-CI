@@ -170,15 +170,11 @@ jobs:
       - name: Update Feeds
         run: |
           cd ./wrt/
+          TARGET_FILE="feeds.conf"
+          [ ! -f "$TARGET_FILE" ] && TARGET_FILE="feeds.conf.default"
           
-          if [ -f feeds.conf.default ]; then
-            cat feeds.conf.default
-            sed -i '1i src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' feeds.conf.default
-          else
-            echo "src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master" > feeds.conf.default
-          fi
-          
-          cat feeds.conf.default
+          sed -i '1i src-git amneziawg https://github.com/this-username-has-been-taken/amneziawg-openwrt.git;master' "$TARGET_FILE"
+          cat "$TARGET_FILE"
           
           ./scripts/feeds update -a
           ./scripts/feeds install -a
