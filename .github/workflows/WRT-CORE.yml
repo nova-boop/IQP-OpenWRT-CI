@@ -221,7 +221,11 @@ jobs:
         if: ${{ !inputs.WRT_TEST }}
         run: |
           cd ./wrt/
-
+          
+          if [ -e "$GITHUB_WORKSPACE/files" ]; then
+            mv "$GITHUB_WORKSPACE/files" ./files
+          fi
+  
           mkdir -p $GITHUB_WORKSPACE/build-reports
           make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
