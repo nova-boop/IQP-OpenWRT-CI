@@ -170,6 +170,7 @@ jobs:
       - name: Update Feeds
         run: |
           cd ./wrt/
+          
           TARGET_FILE="feeds.conf"
           [ ! -f "$TARGET_FILE" ] && TARGET_FILE="feeds.conf.default"
           
@@ -179,24 +180,6 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
-      - name: Copy Files
-        run: |
-          cd ./wrt/
-          
-          if [ -d "$GITHUB_WORKSPACE/files" ]; then
-            cp -r "$GITHUB_WORKSPACE/files" ./
-          else
-            echo "⚠️ $GITHUB_WORKSPACE/files 不存在，跳过复制"
-          fi
-          
-          if [ -d ./files ]; then
-            echo "✅ ./files 目录内容："
-            tree -ifh ./files
-          else
-            echo "❌ ./files 仍未出现"
-          fi
-        shell: /usr/bin/bash {0}
-        
       - name: Custom Packages
         run: |
           cd ./wrt/
@@ -234,18 +217,6 @@ jobs:
 
           make download -j$(nproc)
 
-      - name: Check hack patch
-        if: env.WRT_TEST != 'true'
-        run: |
-          cd ./wrt/
-          echo -e "\n\n\n"
-          ls -l target/linux/generic/hack-6.18/
-          echo -e "\n\n\n"
-          
-          rm -rf target/linux/generic/hack-6.18/952-net-conntrack-events-support-multiple-registrant.patch
-          
-          ls -l target/linux/generic/hack-6.18/
-        
       - name: Compile Firmware
         if: ${{ !inputs.WRT_TEST }}
         run: |
@@ -294,22 +265,9 @@ jobs:
           du -h --max-depth=1
           echo "======================="
 
-      - name: Packages Apk
-        run: |
-            mkdir packages &&  mkdir ./wrt/upload
-            mv -f ./wrt/bin/packages/*/*/*.apk packages
-            tar -zcf Packages.tar.gz packages
-            mv -f Packages.tar.gz ./wrt/upload/
-            rm -rf packages/
-            
-            cd ./wrt
-            make defconfig
-            ./scripts/diffconfig.sh > ./upload/$WRT_CONFIG.config
-
-        
       - name: Package Firmware
         run: |
-          cd ./wrt/ && mkdir -p ./upload/
+          cd ./wrt/ && mkdir ./upload/
 
           cp -f ./.config ./upload/Config-"$WRT_CONFIG"-"$WRT_INFO"-"$WRT_BRANCH"-"$WRT_DATE".txt
 
