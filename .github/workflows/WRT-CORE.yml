@@ -217,18 +217,51 @@ jobs:
 
           make download -j$(nproc)
 
+      - name: Copy Files
+        run: |
+          cd ./wrt/
+          
+          if [ ! -d "$GITHUB_WORKSPACE/files" ]; then
+            echo "❌ 未找到自定义文件目录 $GITHUB_WORKSPACE/files"
+            exit 1
+          fi
+          
+          cp -rT "$GITHUB_WORKSPACE/files" ./files
+          
+          echo "✅ 自定义文件已就位："
+          find ./files -type f -exec ls -l {} \;
+
       - name: Compile Firmware
         if: ${{ !inputs.WRT_TEST }}
         run: |
           cd ./wrt/
-          
-          if [ -e "$GITHUB_WORKSPACE/files" ]; then
-            mv "$GITHUB_WORKSPACE/files" ./files
-          fi
   
           mkdir -p $GITHUB_WORKSPACE/build-reports
           make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
+
+      - name: Verify Custom Files
+        if: ${{ !inputs.WRT_TEST && success() }}
+        run: |
+          cd ./wrt/
+          
+          ITEMS=$(cd ./files && find . -type f -printf "%P\n")
+          if [ -z "$ITEMS" ]; then
+            echo "❌ ./files 为空，无法校验"
+            exit 1
+          fi
+          
+          MISSING=0
+          while IFS= read -r ITEM; do
+            if [ -z "$(find ./build_dir -path "*/root-*/$ITEM" -type f -print -quit)" ]; then
+              echo "❌ 固件中缺少自定义文件：$ITEM"
+              MISSING=$((MISSING + 1))
+            else
+              echo "✅ $ITEM"
+            fi
+          done <<< "$ITEMS"
+          
+          [ "$MISSING" -eq 0 ] || exit 1
 
       - name: Collect Build Reports
         if: ${{ !inputs.WRT_TEST && always() }}
