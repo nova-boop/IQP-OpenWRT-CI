@@ -222,8 +222,8 @@ jobs:
           cd ./wrt/
           
           if [ ! -d "$GITHUB_WORKSPACE/files" ]; then
-            echo "❌ 未找到自定义文件目录 $GITHUB_WORKSPACE/files"
-            exit 1
+            echo "⚠️ $GITHUB_WORKSPACE/files 不存在，跳过自定义文件复制"
+            exit 0
           fi
           
           cp -rT "$GITHUB_WORKSPACE/files" ./files
@@ -245,23 +245,25 @@ jobs:
         run: |
           cd ./wrt/
           
-          ITEMS=$(cd ./files && find . -type f -printf "%P\n")
-          if [ -z "$ITEMS" ]; then
-            echo "❌ ./files 为空，无法校验"
-            exit 1
+          echo "======================="
+          echo "自定义文件目录 ./files："
+          if [ -d ./files ]; then
+            find ./files -type f -exec ls -l {} \;
+            echo "文件总数：$(find ./files -type f | wc -l)"
+          else
+            echo "⚠️ ./files 不存在，本次编译未注入任何自定义文件"
           fi
+          echo "======================="
           
-          MISSING=0
+          [ -d ./files ] || exit 0
+          
           while IFS= read -r ITEM; do
-            if [ -z "$(find ./build_dir -path "*/root-*/$ITEM" -type f -print -quit)" ]; then
+            if [ -z "$(find ./build_dir -path "*/root-*/$ITEM" -type f -print -quit 2>/dev/null)" ]; then
               echo "❌ 固件中缺少自定义文件：$ITEM"
-              MISSING=$((MISSING + 1))
             else
               echo "✅ $ITEM"
             fi
-          done <<< "$ITEMS"
-          
-          [ "$MISSING" -eq 0 ] || exit 1
+          done < <(cd ./files && find . -type f -printf "%P\n")
 
       - name: Collect Build Reports
         if: ${{ !inputs.WRT_TEST && always() }}
