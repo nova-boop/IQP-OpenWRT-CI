@@ -67,6 +67,7 @@ jobs:
     outputs:
       cache_prefix: ${{steps.initialize-values.outputs.cache_prefix}}
       cache_key: ${{steps.clone-code.outputs.cache_key}}
+      cache_tc_key: ${{steps.clone-code.outputs.cache_tc_key}}
     steps:
       - name: Checkout Projects
         uses: actions/checkout@main
@@ -129,9 +130,14 @@ jobs:
 
           cd ./wrt/
           WRT_HASH=$(git rev-parse HEAD)
+          # 工具链缓存只随 toolchain/ + tools/ 变化，避免每天新提交导致缓存失效
+          WRT_TC_KEY="$WRT_CACHE_PREFIX-tc-$(git rev-parse HEAD:toolchain HEAD:tools | sha256sum | cut -c1-12)"
+          WRT_CACHE_KEY="$WRT_CACHE_PREFIX-build-$GITHUB_RUN_ID"
           echo "WRT_HASH=$WRT_HASH" >> $GITHUB_ENV
-          echo "WRT_CACHE_KEY=$WRT_CACHE_PREFIX-$WRT_HASH" >> $GITHUB_ENV
-          echo "cache_key=$WRT_CACHE_PREFIX-$WRT_HASH" >> "$GITHUB_OUTPUT"
+          echo "WRT_TC_KEY=$WRT_TC_KEY" >> $GITHUB_ENV
+          echo "WRT_CACHE_KEY=$WRT_CACHE_KEY" >> $GITHUB_ENV
+          echo "cache_key=$WRT_CACHE_KEY" >> "$GITHUB_OUTPUT"
+          echo "cache_tc_key=$WRT_TC_KEY" >> "$GITHUB_OUTPUT"
 
           # GitHub Action 移除国内下载源
           PROJECT_MIRRORS_FILE="./scripts/projectsmirrors.json"
@@ -145,26 +151,37 @@ jobs:
         run: |
           find ./ -maxdepth 3 -type f -iregex ".*\(txt\|sh\)$" -exec dos2unix {} \; -exec chmod +x {} \;
 
+      - name: Restore Toolchain Cache
+        id: cache-toolchain
+        if: ${{ !inputs.WRT_TEST }}
+        uses: actions/cache/restore@main
+        with:
+          key: ${{env.WRT_TC_KEY}}
+          path: |
+            ./wrt/staging_dir/tool*
+
       - name: Restore Build Cache
         id: cache-restore
         if: ${{ !inputs.WRT_TEST }}
         uses: actions/cache/restore@main
         with:
           key: ${{env.WRT_CACHE_KEY}}
-          restore-keys: ${{env.WRT_CACHE_PREFIX}}-
+          restore-keys: ${{env.WRT_CACHE_PREFIX}}-build-
           path: |
             ./wrt/.ccache
             ./wrt/staging_dir/host*
-            ./wrt/staging_dir/tool*
+            ./wrt/tmp/go-build
+            ./wrt/dl/go-mod-cache
 
       - name: Prepare Restored Build Cache
-        if: ${{ !inputs.WRT_TEST && steps.cache-restore.outputs.cache-matched-key != '' }}
+        if: ${{ !inputs.WRT_TEST && (steps.cache-toolchain.outputs.cache-matched-key != '' || steps.cache-restore.outputs.cache-matched-key != '') }}
         run: |
           find "./wrt/staging_dir" -type d -name "stamp" -not -path "*target*" | while read -r DIR; do
             find "$DIR" -type f -exec touch {} +
           done
           mkdir -p ./wrt/tmp
           echo "1" > ./wrt/tmp/.build
+          echo "restored toolchain cache: ${{steps.cache-toolchain.outputs.cache-matched-key}}"
           echo "restored build cache: ${{steps.cache-restore.outputs.cache-matched-key}}"
 
       - name: Update Feeds
@@ -240,6 +257,13 @@ jobs:
           make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
 
+      - name: CCache Statistics
+        if: ${{ !inputs.WRT_TEST && always() }}
+        continue-on-error: true
+        run: |
+          cd ./wrt/
+          ccache -s || true
+
       - name: Verify Custom Files
         if: ${{ !inputs.WRT_TEST && success() }}
         run: |
@@ -282,15 +306,24 @@ jobs:
           path: ./build-reports/
           retention-days: 7
 
+      - name: Save Toolchain Cache
+        if: ${{ !inputs.WRT_TEST && success() && steps.cache-toolchain.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@main
+        with:
+          key: ${{env.WRT_TC_KEY}}
+          path: |
+            ./wrt/staging_dir/tool*
+
       - name: Save Build Cache
-        if: ${{ !inputs.WRT_TEST && success() && steps.cache-restore.outputs.cache-hit != 'true' }}
+        if: ${{ !inputs.WRT_TEST && success() }}
         uses: actions/cache/save@main
         with:
           key: ${{env.WRT_CACHE_KEY}}
           path: |
             ./wrt/.ccache
             ./wrt/staging_dir/host*
-            ./wrt/staging_dir/tool*
+            ./wrt/tmp/go-build
+            ./wrt/dl/go-mod-cache
 
       - name: Machine Information
         run: |
@@ -369,6 +402,7 @@ jobs:
       GH_REPO: ${{github.repository}}
       WRT_CACHE_PREFIX: ${{needs.core.outputs.cache_prefix}}
       WRT_CACHE_KEY: ${{needs.core.outputs.cache_key}}
+      WRT_TC_KEY: ${{needs.core.outputs.cache_tc_key}}
     steps:
       - name: Roll Build Cache
         run: |
@@ -392,6 +426,7 @@ jobs:
             while IFS=$'\t' read -r CACHE_ID CACHE_KEY; do
               [ -n "$CACHE_ID" ] || continue
               [ "$CACHE_KEY" = "$WRT_CACHE_KEY" ] && continue
+              [ -n "$WRT_TC_KEY" ] && [ "$CACHE_KEY" = "$WRT_TC_KEY" ] && continue
               gh cache delete "$CACHE_ID" --repo "$GH_REPO" ||
                 echo "warning: failed to delete cache $CACHE_ID ($CACHE_KEY)"
             done
