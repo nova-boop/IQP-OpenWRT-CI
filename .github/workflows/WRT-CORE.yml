@@ -356,12 +356,6 @@ jobs:
             内核版本：${{env.WRT_KVER}}
             插件列表：${{env.WRT_LIST}}
 
-            ⚠️ 互斥插件（同时启用会互相抢占，只能选一套）：
-            · DNS：dnsmasq-full / smartdns / chinadns-ng / https-dns-proxy —— 后三者都占 53 端口
-            · 端口映射：natmapt / stuntman / UPnP —— 都往防火墙插规则
-            · 代理核心：sing-box / xray / naiveproxy 运行时只能启一个
-            注：固件不内置限速插件（软件整形与硬件卸载互斥），需要请自行安装。
-
   cache-rollover:
     name: Roll cache generations
     needs: core
