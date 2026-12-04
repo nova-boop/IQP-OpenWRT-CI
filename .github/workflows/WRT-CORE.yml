@@ -84,7 +84,7 @@ jobs:
           sudo apt-get -yqq clean
 
           sudo apt-get install -y --no-install-recommends \
-            bc bison build-essential bzip2 ca-certificates ccache clang \
+            aria2 bc bison build-essential bzip2 ca-certificates ccache clang \
             cmake cpio curl device-tree-compiler dos2unix file flex \
             g++-multilib gawk gcc-multilib genisoimage gettext git jq \
             libbpf-dev libclang-dev libdw-dev libelf-dev libncurses-dev libssl-dev lld \
@@ -172,6 +172,7 @@ jobs:
             ./wrt/staging_dir/host*
             ./wrt/tmp/go-build
             ./wrt/dl/go-mod-cache
+            ./wrt/dl
 
       - name: Prepare Restored Build Cache
         if: ${{ !inputs.WRT_TEST && (steps.cache-toolchain.outputs.cache-matched-key != '' || steps.cache-restore.outputs.cache-matched-key != '') }}
@@ -229,10 +230,12 @@ jobs:
 
       - name: Download Packages
         if: ${{ !inputs.WRT_TEST }}
+        env:
+          DOWNLOAD_TOOL_CUSTOM: aria2c
         run: |
           cd ./wrt/
 
-          make download -j$(nproc)
+          make download -j8
 
       - name: Copy Files
         run: |
@@ -254,6 +257,8 @@ jobs:
           cd ./wrt/
   
           mkdir -p $GITHUB_WORKSPACE/build-reports
+          # 3G：与 dl 缓存共用 GitHub 10GB 配额
+          ccache -M 3G || true
           make -j$(nproc) BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/parallel.tsv" || \
             make -j1 V=s BUILD_TIME_LOG="$GITHUB_WORKSPACE/build-reports/serial.tsv"
 
@@ -324,6 +329,7 @@ jobs:
             ./wrt/staging_dir/host*
             ./wrt/tmp/go-build
             ./wrt/dl/go-mod-cache
+            ./wrt/dl
 
       - name: Machine Information
         run: |
