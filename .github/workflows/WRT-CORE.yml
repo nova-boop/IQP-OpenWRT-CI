@@ -235,7 +235,8 @@ jobs:
         run: |
           cd ./wrt/
 
-          make download -j8
+          # 并行下载；失败则串行重试一次（git 源在并发时偶发瞬时失败）
+          make download -j8 || make download -j1 V=s
 
       - name: Copy Files
         run: |
