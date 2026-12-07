@@ -152,11 +152,11 @@ UPDATE_VERSION() {
 #UPDATE_VERSION "软件包名" "测试版，true，可选，默认为否"
 #UPDATE_VERSION "sing-box"
 
-# 自定义软件包：fakehttp + luci-app-fakehttp
+# 自定义软件包：luci-app-taoistfuchen（FakeHTTP + FakeSIP，aarch64_cortex-a53）
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p package/custom
-cp -rf "$REPO_ROOT/package/custom/fakehttp" package/custom/
-cp -rf "$REPO_ROOT/package/custom/luci-app-fakehttp" package/custom/
+rm -rf package/custom/fakehttp package/custom/luci-app-fakehttp
+cp -rf "$REPO_ROOT/package/custom/luci-app-taoistfuchen" package/custom/
 
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
