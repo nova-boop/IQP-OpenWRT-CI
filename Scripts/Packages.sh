@@ -153,10 +153,11 @@ UPDATE_VERSION() {
 #UPDATE_VERSION "sing-box"
 
 # 自定义软件包：luci-app-taoistfuchen（FakeHTTP + FakeSIP，aarch64_cortex-a53）
-REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 mkdir -p package/custom
-rm -rf package/custom/fakehttp package/custom/luci-app-fakehttp
-cp -rf "$REPO_ROOT/package/custom/luci-app-taoistfuchen" package/custom/
+rm -rf package/custom/fakehttp package/custom/luci-app-fakehttp package/custom/luci-app-taoistfuchen
+git clone --depth=1 https://github.com/crackerfly/OpenWrt-TaoistFuchen.git /tmp/taoistfuchen
+cp -rf /tmp/taoistfuchen/luci-app-taoistfuchen package/custom/
+rm -rf /tmp/taoistfuchen
 
 #引入私有扩展脚本
 if [ -f "$GITHUB_WORKSPACE/Scripts/PRIVATE.sh" ]; then
