@@ -92,10 +92,6 @@ UPDATE_PACKAGE "luci-app-onliner" "haiibo/openwrt-packages" "master"
 # trafficctl (per-device monitor/limit/block/shape) - replaces eqosplus
 # 后端与 LuCI 在同一仓库的两个子目录，克隆后移出到 package/
 UPDATE_PACKAGE "luci-app-trafficctl" "YusDyr/luci-app-trafficctl" "main" "" "trafficctl"
-mv -f package/luci-app-trafficctl/trafficctl package/trafficctl
-mv -f package/luci-app-trafficctl/luci-app-trafficctl package/luci-app-trafficctl.pkg
-rm -rf package/luci-app-trafficctl
-mv -f package/luci-app-trafficctl.pkg package/luci-app-trafficctl
 
 # --- 重命名模式 (修正仓库名与包名不一致的情况) ---
 UPDATE_PACKAGE "stuntman" "muink/openwrt-stuntman" "master" "name" "stuntman"
