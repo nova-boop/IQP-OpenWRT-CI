@@ -1,6 +1,8 @@
 # FakeHTTP + FakeSIP (TaoistFuchen)
 CONFIG_PACKAGE_luci-app-taoistfuchen=y
-CONFIG_PACKAGE_luci-app-eqosplus=y
+# Traffic control (per-device monitor/limit/block/shape, replaces eqosplus/nlbwmon)
+CONFIG_PACKAGE_trafficctl=y
+CONFIG_PACKAGE_luci-app-trafficctl=y
 
 # OpenAppFilter
 CONFIG_PACKAGE_kmod-oaf=y
@@ -79,9 +81,9 @@ CONFIG_PACKAGE_luci-app-ramfree=y
 CONFIG_PACKAGE_watchcat=y
 CONFIG_PACKAGE_luci-app-watchcat=y
 
-# nlbwmon
-CONFIG_PACKAGE_nlbwmon=y
-CONFIG_PACKAGE_luci-app-nlbwmon=y
+# nlbwmon (replaced by luci-app-trafficctl)
+CONFIG_PACKAGE_nlbwmon=n
+CONFIG_PACKAGE_luci-app-nlbwmon=n
 
 # natmapt
 CONFIG_PACKAGE_dns2socks=y

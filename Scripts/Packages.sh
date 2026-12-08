@@ -89,8 +89,21 @@ UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
 UPDATE_PACKAGE "luci-app-pushbot" "zzsj0928/luci-app-pushbot" "master"
 UPDATE_PACKAGE "luci-app-onliner" "haiibo/openwrt-packages" "master"
 
-# 定时限速
-UPDATE_PACKAGE "luci-app-eqosplus" "sirpdboy/luci-app-eqosplus" "main"
+# trafficctl (per-device monitor/limit/block/shape) - replaces eqosplus
+echo " "
+echo "Fetching luci-app-trafficctl from upstream..."
+TRAFFICCTL_PKG="/tmp/luci-app-trafficctl-src"
+rm -rf "$TRAFFICCTL_PKG"
+if git clone --depth=1 https://github.com/YusDyr/luci-app-trafficctl.git "$TRAFFICCTL_PKG"; then
+	rm -rf "$GITHUB_WORKSPACE/wrt/package/trafficctl" "$GITHUB_WORKSPACE/wrt/package/luci-app-trafficctl"
+	cp -rf "$TRAFFICCTL_PKG/trafficctl" "$GITHUB_WORKSPACE/wrt/package/"
+	cp -rf "$TRAFFICCTL_PKG/luci-app-trafficctl" "$GITHUB_WORKSPACE/wrt/package/"
+	rm -rf "$TRAFFICCTL_PKG"
+	echo "luci-app-trafficctl source copied to package/"
+else
+	echo "ERROR: failed to clone luci-app-trafficctl"
+	exit 1
+fi
 
 # --- 重命名模式 (修正仓库名与包名不一致的情况) ---
 UPDATE_PACKAGE "stuntman" "muink/openwrt-stuntman" "master" "name" "stuntman"
