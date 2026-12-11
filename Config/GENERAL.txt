@@ -5,6 +5,8 @@ CONFIG_PACKAGE_trafficctl=y
 CONFIG_PACKAGE_luci-app-trafficctl=y
 
 # OpenAppFilter
+luci-app-oaf=y
+CONFIG_PACKAGE_appfilter=y
 CONFIG_PACKAGE_kmod-oaf=y
 CONFIG_PACKAGE_luci-app-oaf=y
 

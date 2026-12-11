@@ -103,7 +103,7 @@ UPDATE_PACKAGE "ipt2socks" "kenzok8/small" "master" "pkg" "ipt2socks"
 UPDATE_PACKAGE "microsocks" "kenzok8/small" "master" "pkg" "microsocks"
 UPDATE_PACKAGE "luci-app-wrtbwmon" "haiibo/openwrt-packages" "master" "pkg" "luci-app-wrtbwmon"
 UPDATE_PACKAGE "wrtbwmon" "haiibo/openwrt-packages" "master" "pkg" "wrtbwmon"
-UPDATE_PACKAGE "OpenAppFilter" "destan19/OpenAppFilter" "v7.0.1"
+UPDATE_PACKAGE "OpenAppFilter" "destan19/OpenAppFilter" "v6.1.8"
 
 
 
